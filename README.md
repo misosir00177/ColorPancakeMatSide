@@ -1,115 +1,40 @@
-# 🪳 Roach Crusher Game
+# Color Pancake - Mat Side Simulation
 
-A mobile-optimized web-based roach crushing game with a 3x3 grid layout, featuring Firebase integration for smart floor mat controls.
+這是一個 3x3 踏墊顏色模擬網頁，屬於 Color Pancake 專案的一部分。此專案主要負責顯示地墊上的顏色與狀態回饋，並與主控端及硬體模擬器連動。
 
-## 🎮 Game Features
+## 🚀 專案運行架構
 
-- **9-Grid Design**: Classic 3x3 grid layout for strategic and challenging gameplay
-- **🔥 Firebase Integration**: Real-time smart floor mat control system
-- **📡 IoT Control**: Support for physical mat inputs (GroupId: 1, MatNumber: 1-9)
-- **Mobile Optimized**: Designed specifically for touch screens with responsive layout
-- **Dual Input**: Both touch/mouse and smart mat controls
-- **Rich Audio**: Built-in Web Audio API sound system
-- **Combo System**: Consecutive hits earn extra score bonuses
-- **Visual Feedback**: Cell activation effects and click animations with mat-specific effects
-- **Real-time Status**: Firebase connection indicator and mat activity feedback
-- **Statistics**: Detailed game performance tracking
-- **Pause Function**: Support for game pause and resume
+為了完整模擬整個系統，需要同時開啟三個 VS Code Workspace 並使用 Live Server 運行。
 
-## 🕹️ How to Play
+在 `Final` 資料夾內已有捷徑可以直接開啟這三個 Workspace。
 
-1. **Objective**: Crush as many roaches as possible within 60 seconds
-2. **Controls**: 
-   - **Touch/Mouse**: Tap roaches directly on screen
-   - **Smart Mats**: Step on physical mats 1-9 to control corresponding grid cells
-3. **Strategy**:
-   - Roaches only appear in empty cells
-   - Each cell can only contain one roach at a time
-   - Tapping empty cells results in a miss and resets combo count
-4. **Scoring**:
-   - Base score per roach: 10 points
-   - Combo bonus: Extra 5 points for every 5 consecutive hits
-   - Missing resets your combo count
+### 1. ColorPancakeMatSide (本專案)
+- **功能**: 3x3 踏墊顏色模擬與顯示網頁。
+- **路徑**: `D:\ClassWorks\S31_SmartSpace\Final\ColorPancakeMatSide`
+- **Git**: [GitHub Repo](https://github.com/misosir00177/ColorPancakeMatSide) (公開，無敏感資訊)
 
-## 📱 Technical Features
+### 2. color-pancack (出題端)
+- **功能**: 遊戲出題網頁，負責控制遊戲流程與題目。
+- **路徑**: `D:\ClassWorks\S31_SmartSpace\Final\color-pancack`
+- **Git**: `@stanforrr` (權限受限，無法更新)
 
-### Mobile Adaptation
-- Responsive design that automatically adapts to different screen sizes
-- Prevents double-tap zoom and page scrolling
-- Supports both landscape and portrait orientations
+### 3. Teacher's Floor Mat Simulator (老師的地墊模擬器)
+- **功能**: 模擬實體地墊訊號輸入。
+- **路徑**: `D:\ClassResources\S31_SmartSpaces\smart_floor_mat-main`
+- **Git**: 老師的部分 (未更動)
 
-### Game Mechanics
-- 3x3 grid system with roaches randomly appearing in cells
-- Custom roach sprite graphics with fallback emoji support
-- Cell activation effects and roach wiggling animations
-- Click effects and audio feedback
-- Progressive difficulty (roach spawn rate increases over time)
-- Intelligent cell management (prevents overlapping spawns)
-- Image preloading for smooth gameplay experience
+---
 
-### Performance Optimization
-- Efficient DOM operations
-- Memory management and garbage collection
-- Smooth animation effects
+## ⚙️ 設定與操作說明
 
-## 🚀 Quick Start
+### 啟動步驟
+1. 開啟上述三個專案的 VS Code Workspace。
+2. 在每個專案中啟動 **Live Server**。
 
-1. Open `index.html` directly in your browser
-2. Or use a local server:
-   ```bash
-   # Using Python
-   python -m http.server 8000
-   
-   # Using Node.js
-   npx http-server
-   ```
-3. Access the game on your mobile browser
+### 老師的地墊模擬器設定
+開啟模擬器後，請依照以下配置設定地墊：
 
-## 📁 File Structure
-
-```
-Roach_Crusher/
-├── index.html                  # Main game page
-├── style.css                   # Stylesheet with Firebase status styles
-├── script.js                   # Game logic with Firebase integration
-├── firebase-config.js          # Firebase configuration (DO NOT commit to Git)
-├── firebase-config.template.js # Firebase configuration template
-├── .gitignore                  # Git ignore rules
-├── mat_tester.html            # Firebase mat testing tool
-├── FIREBASE_INTEGRATION.md    # Firebase integration documentation
-├── img/                       # Image assets
-│   ├── roach.png              # Roach sprite image
-│   └── floor.png              # Game background image
-└── README.md                  # Main documentation
-```
-
-## 🔥 Firebase Smart Mat Integration
-
-This game supports real-time control via smart floor mats through Firebase Realtime Database.
-
-### Initial Setup
-
-**IMPORTANT: Firebase Configuration**
-
-Before running the game, you need to set up your Firebase configuration:
-
-1. **Copy the template file:**
-   ```bash
-   cp firebase-config.template.js firebase-config.js
-   ```
-
-2. **Edit `firebase-config.js`** and replace the placeholders with your actual Firebase project credentials
-
-3. **Verify `.gitignore`** includes `firebase-config.js` to prevent pushing credentials to Git
-
-> ⚠️ **Security Note:** `firebase-config.js` contains sensitive API keys and should NEVER be committed to version control.
-
-### Mat Configuration
-- **Group ID**: 1 (only monitors group 1 events)
-- **Mat Numbers**: 1-9 (corresponding to 3x3 grid positions)
-- **Real-time**: Instant response to mat presses
-
-### Mat Layout
+**排列方式 (3x3 Grid):**
 ```
 1 | 2 | 3    (Top Row)
 ---------
@@ -118,94 +43,21 @@ Before running the game, you need to set up your Firebase configuration:
 7 | 8 | 9    (Bottom Row)
 ```
 
-### Firebase Setup
-The game connects to Firebase Realtime Database and monitors:
-```javascript
-mat_presses: {
-  "-UniqueId": {
-    timestamp: "2025/11/11 下午06:15:25",
-    groupId: 1,           // Only group 1 is processed
-    matNumber: 5,         // Mat number 1-9
-    date: "2025-11-11T10:15:25.043Z",
-    sessionId: "session_1762856124316_dfo9spzoc"
-  }
-}
-```
+**群組設定:**
+- 必須設定在 **G1** 群組內。
+- 不能有其他群組干擾。
 
-### Testing Tool
-Use `mat_tester.html` to simulate mat presses:
-- **Manual Testing**: Click buttons 1-9 to simulate mat presses
-- **Keyboard**: Press keys 1-9 for quick testing
-- **Auto Tests**: Sequential and random test modes
-- **Real-time Log**: View Firebase events and responses
-
-## 🎯 Performance Rankings
-
-- **🏆 Roach Exterminator**: Score > 1000 and Accuracy > 80%
-- **🎯 Excellent Hunter**: Score > 500 and Accuracy > 60%
-- **👍 Good Start**: Score > 200
-- **💪 Keep Trying**: Other cases
-
-## 🔧 Customization
-
-### Adjust Game Difficulty
-You can modify the following parameters in `script.js`:
-
-```javascript
-// Game duration (seconds)
-this.timeLeft = 60;
-
-// Roach spawn interval
-getSpawnInterval() {
-    const baseInterval = 1500;  // Base interval (milliseconds)
-    const minInterval = 600;    // Minimum interval
-    // ...
-}
-
-// Roach lifespan
-setTimeout(() => {
-    this.removeRoach(roach);
-}, 3000 + Math.random() * 2000);  // 3-5 seconds
-```
-
-### Modify Scoring System
-```javascript
-// Base score
-const baseScore = 10;
-
-// Combo bonus
-const comboBonus = Math.floor(this.gameState.combo / 5) * 5;
-```
-
-### Customize Game Assets
-
-#### Roach Image
-To replace the roach image:
-1. Replace `img/roach.png` with your custom image
-2. Recommended image size: 128x128 pixels or larger
-3. Supported formats: PNG (recommended for transparency), JPG, SVG
-4. The game includes emoji fallback if image fails to load
-
-#### Background Image
-To customize the game background:
-1. Replace `img/floor.png` with your custom background
-2. Recommended resolution: 1920x1080 or higher
-3. The image will automatically scale to fit different screen sizes
-4. Use `background-size: cover` for best results
-
-## 🌟 Future Features
-
-- [ ] Multiple roach types
-- [ ] Power-up system
-- [ ] Local high score records
-- [ ] Social sharing functionality
-- [ ] More sound effects and background music
-- [ ] Achievement system
-
-## 📜 License
-
-MIT License - Free to use and modify
+### Firebase 監控
+為了確保資料傳輸正常，可以開啟 Firebase Console 進行監控：
+[Firebase Realtime Database Console](https://console.firebase.google.com/u/0/project/smartspace-a8164/database/smartspace-a8164-default-rtdb/data/~2F?hl=)
 
 ---
 
-Enjoy crushing roaches! 🪳💥
+## 📝 專案狀態與 Handover
+
+詳細的程式邏輯與交接事項請參閱 [HANDOVER.md](./HANDOVER.md)。
+
+- **目前狀態**: 
+  - 接收 Firebase 的 `game_session` 資訊來改變顏色。
+  - 點擊網頁上的格子僅做本地視覺模擬，不會寫入 `mat_presses` (避免污染硬體訊號)。
+  - 實際遊戲邏輯依賴硬體模擬器寫入 `mat_presses`。
