@@ -1,0 +1,131 @@
+/* Basic Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background-image: url("img/Background.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 600px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    background-color: rgba(255, 255, 255, 0.85);
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    backdrop-filter: blur(5px);
+}
+
+.header {
+    text-align: center;
+    margin-top: 20px;
+}
+
+h1 {
+    color: #333;
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.status {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #666;
+}
+
+.status.connected { color: #2ecc71; }
+.status.disconnected { color: #e74c3c; }
+
+.game-area {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 15px;
+    width: 90%;
+    max-width: 400px;
+    aspect-ratio: 1 / 1;
+    transform: translateZ(0); /* Hardware acceleration */
+}
+
+.grid-cell {
+    background-color: #ddd;
+    border: 5px solid #bbb;
+    border-radius: 10px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s ease-out, border-color 0.1s linear;
+    will-change: transform, border-color;
+}
+
+.grid-cell:active {
+    transform: scale(0.95);
+}
+
+/* Highlight styles */
+.grid-cell.highlight-correct {
+    box-shadow: 0 0 15px rgba(46, 204, 113, 0.6);
+}
+
+/* Processing/Loading State */
+.grid-cell.processing {
+    background-color: #888 !important;
+    border-color: #666 !important;
+    transform: scale(0.95);
+    opacity: 0.8;
+    cursor: wait;
+}
+
+.info-panel {
+    margin-bottom: 20px;
+    text-align: center;
+    color: #555;
+}
+
+#debug-info {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #888;
+    min-height: 1.2em;
+}
+
+/* Color Classes for Performance */
+.border-Red { border-color: #FF0000 !important; }
+.border-Yellow { border-color: #FFD700 !important; }
+.border-Blue { border-color: #0044FF !important; }
+.border-Green { border-color: #00CC00 !important; }
+.border-Purple { border-color: #800080 !important; }
+.border-Orange { border-color: #FF6600 !important; }
+.border-Pink { border-color: #FF69B4 !important; }
+.border-Brown { border-color: #8B4513 !important; }
+.border-Gray { border-color: #808080 !important; }
+.border-Black { border-color: #000000 !important; }
+.border-White { border-color: #FFFFFF !important; }
+.border-Cyan { border-color: #00FFFF !important; }
+

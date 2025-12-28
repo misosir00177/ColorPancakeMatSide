@@ -1,0 +1,33 @@
+# Firebase 配置檔案 - 包含敏感資訊，請勿推送到 Git
+# Firebase configuration - Contains sensitive information, do not push to Git
+firebase-config.js
+
+# 作業系統相關檔案
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# 編輯器和 IDE 相關檔案
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.code-workspace
+# 日誌檔案
+# Log files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 暫存目錄
+# Temporary directories
+tmp/
+temp/
