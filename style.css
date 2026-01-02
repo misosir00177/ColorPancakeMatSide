@@ -8,7 +8,9 @@
 }
 
 body {
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Anton", sans-serif;
+    font-weight: 400;
+    font-style: normal;
     background-image: url("img/Background.png");
     background-size: cover;
     background-position: center;
@@ -54,6 +56,57 @@ h1 {
 
 .status.connected { color: #2ecc71; }
 .status.disconnected { color: #e74c3c; }
+.status.timeup { color: #9b59b6; }
+
+/* Feedback Animations */
+#feedback-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    border: 0px solid transparent;
+    transition: border-width 0.1s ease-out, border-color 0.1s ease-out;
+    box-sizing: border-box;
+}
+
+#feedback-overlay.feedback-success {
+    border: 20px solid #2ecc71;
+}
+
+#feedback-overlay.feedback-failure {
+    border: 20px solid #e74c3c;
+}
+
+#feedback-overlay.feedback-timeup {
+    border: 20px solid #9b59b6;
+    transition: border-width 0.5s ease-out, border-color 0.5s ease-out;
+}
+
+.grid-container.grid-disabled {
+    pointer-events: none;
+    opacity: 0.7;
+    filter: grayscale(0.5);
+}
+
+.game-stats {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.info-item {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #555;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 5px 10px;
+    border-radius: 8px;
+}
 
 .game-area {
     flex-grow: 1;
@@ -90,7 +143,21 @@ h1 {
 
 /* Highlight styles */
 .grid-cell.highlight-correct {
-    box-shadow: 0 0 15px rgba(46, 204, 113, 0.6);
+    /* box-shadow moved to pseudo-element to avoid conflict with color classes */
+    position: relative;
+}
+
+.grid-cell.highlight-correct::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(46, 204, 113, 0.9);
+    pointer-events: none;
+    z-index: 1;
 }
 
 /* Processing/Loading State */
@@ -116,16 +183,16 @@ h1 {
 }
 
 /* Color Classes for Performance */
-.border-Red { border-color: #FF0000 !important; }
-.border-Yellow { border-color: #FFD700 !important; }
-.border-Blue { border-color: #0044FF !important; }
-.border-Green { border-color: #00CC00 !important; }
-.border-Purple { border-color: #800080 !important; }
-.border-Orange { border-color: #FF6600 !important; }
-.border-Pink { border-color: #FF69B4 !important; }
-.border-Brown { border-color: #8B4513 !important; }
-.border-Gray { border-color: #808080 !important; }
-.border-Black { border-color: #000000 !important; }
-.border-White { border-color: #FFFFFF !important; }
-.border-Cyan { border-color: #00FFFF !important; }
+.bg-Red { background-color: rgba(255, 0, 0, 0.3) !important; border-color: #CC0000 !important; box-shadow: inset 0 0 20px rgba(255, 0, 0, 0.2); }
+.bg-Yellow { background-color: rgba(255, 215, 0, 0.3) !important; border-color: #B39700 !important; box-shadow: inset 0 0 20px rgba(255, 215, 0, 0.2); }
+.bg-Blue { background-color: rgba(0, 68, 255, 0.3) !important; border-color: #0033CC !important; box-shadow: inset 0 0 20px rgba(0, 68, 255, 0.2); }
+.bg-Green { background-color: rgba(0, 204, 0, 0.3) !important; border-color: #009900 !important; box-shadow: inset 0 0 20px rgba(0, 204, 0, 0.2); }
+.bg-Purple { background-color: rgba(128, 0, 128, 0.3) !important; border-color: #4D004D !important; box-shadow: inset 0 0 20px rgba(128, 0, 128, 0.2); }
+.bg-Orange { background-color: rgba(255, 102, 0, 0.3) !important; border-color: #CC5200 !important; box-shadow: inset 0 0 20px rgba(255, 102, 0, 0.2); }
+.bg-Pink { background-color: rgba(255, 105, 180, 0.3) !important; border-color: #C71585 !important; box-shadow: inset 0 0 20px rgba(255, 105, 180, 0.2); }
+.bg-Brown { background-color: rgba(139, 69, 19, 0.3) !important; border-color: #5C2E0E !important; box-shadow: inset 0 0 20px rgba(139, 69, 19, 0.2); }
+.bg-Gray { background-color: rgba(128, 128, 128, 0.3) !important; border-color: #666666 !important; box-shadow: inset 0 0 20px rgba(128, 128, 128, 0.2); }
+.bg-Black { background-color: rgba(0, 0, 0, 0.3) !important; border-color: #000000 !important; box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2); }
+.bg-White { background-color: rgba(255, 255, 255, 0.5) !important; border-color: #CCCCCC !important; box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.2); }
+.bg-Cyan { background-color: rgba(0, 255, 255, 0.3) !important; border-color: #00CCCC !important; box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.2); }
 

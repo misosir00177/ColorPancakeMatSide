@@ -6,18 +6,18 @@ const db = firebase.database();
 
 // Color definitions mapping to CSS classes
 const COLOR_POOL = [
-    { name: "Red", hex: "#FF0000", className: "border-Red" },
-    { name: "Yellow", hex: "#FFD700", className: "border-Yellow" },
-    { name: "Blue", hex: "#0044FF", className: "border-Blue" },
-    { name: "Green", hex: "#00CC00", className: "border-Green" },
-    { name: "Purple", hex: "#800080", className: "border-Purple" },
-    { name: "Orange", hex: "#FF6600", className: "border-Orange" },
-    { name: "Pink", hex: "#FF69B4", className: "border-Pink" },
-    { name: "Brown", hex: "#8B4513", className: "border-Brown" },
-    { name: "Gray", hex: "#808080", className: "border-Gray" },
-    { name: "Black", hex: "#000000", className: "border-Black" },
-    { name: "White", hex: "#FFFFFF", className: "border-White" },
-    { name: "Cyan", hex: "#00FFFF", className: "border-Cyan" },
+    { name: "Red", hex: "#FF0000", className: "bg-Red" },
+    { name: "Yellow", hex: "#FFD700", className: "bg-Yellow" },
+    { name: "Blue", hex: "#0044FF", className: "bg-Blue" },
+    { name: "Green", hex: "#00CC00", className: "bg-Green" },
+    { name: "Purple", hex: "#800080", className: "bg-Purple" },
+    { name: "Orange", hex: "#FF6600", className: "bg-Orange" },
+    { name: "Pink", hex: "#FF69B4", className: "bg-Pink" },
+    { name: "Brown", hex: "#8B4513", className: "bg-Brown" },
+    { name: "Gray", hex: "#808080", className: "bg-Gray" },
+    { name: "Black", hex: "#000000", className: "bg-Black" },
+    { name: "White", hex: "#FFFFFF", className: "bg-White" },
+    { name: "Cyan", hex: "#00FFFF", className: "bg-Cyan" },
 ];
 
 class MatSimulation {
@@ -28,6 +28,9 @@ class MatSimulation {
         this.debugElement = document.getElementById('debug-info');
         this.questionCountElement = document.getElementById('question-count');
         this.gridContainer = document.getElementById('gridContainer');
+        this.playerNameElement = document.getElementById('player-name');
+        this.countdownElement = document.getElementById('countdown');
+        this.feedbackOverlay = document.getElementById('feedback-overlay');
 
         // State Management
         this.state = {
@@ -37,7 +40,9 @@ class MatSimulation {
             lastProcessedQuestionTime: 0,
             isLocked: false, // Input lock (prevents double submission)
             resetTimeoutId: null,
-            correctCellIndex: -1
+            correctCellIndex: -1,
+            countdownInterval: null,
+            currentCountdown: 0
         };
 
         this.init();
@@ -63,12 +68,32 @@ class MatSimulation {
                 this.state.questionCount = 0;
                 this.updateQuestionCount();
                 this.debugElement.textContent = 'Game Started!';
+                
+                // Reset UI for new game
+                if (this.feedbackOverlay) {
+                    this.feedbackOverlay.className = '';
+                }
+                this.gridContainer.classList.remove('grid-disabled');
+                this.statusElement.classList.remove('timeup');
+                this.statusElement.textContent = 'Game On!';
+                
             } else if (!isStarted && this.state.isGameStarted) {
                 // Game End
                 this.state.isGameStarted = false;
                 this.debugElement.textContent = 'Game Ended';
-                this.statusElement.textContent = 'Game Over';
+                this.statusElement.textContent = 'Time Up';
+                this.statusElement.className = 'status timeup';
+                
+                // Time Up Visuals
+                if (this.feedbackOverlay) {
+                    this.feedbackOverlay.classList.add('feedback-timeup');
+                }
+                this.gridContainer.classList.add('grid-disabled');
+                
                 this.resetGrid();
+                if (this.state.countdownInterval) {
+                    clearInterval(this.state.countdownInterval);
+                }
             }
         });
 
@@ -110,6 +135,46 @@ class MatSimulation {
                 this.handleLocalClick(index + 1);
             }
         });
+
+        // 6. Player Name Listener
+        db.ref('game_session/playerName').on('value', (snapshot) => {
+            const name = snapshot.val();
+            if (this.playerNameElement) {
+                this.playerNameElement.textContent = name || '-';
+            }
+        });
+
+        // 7. Countdown Correction Listener
+        db.ref('game_session/countdownCorrection').on('value', (snapshot) => {
+            const correction = snapshot.val();
+            if (correction !== null) {
+                this.startCountdown(correction);
+            }
+        });
+    }
+
+    startCountdown(seconds) {
+        if (this.state.countdownInterval) {
+            clearInterval(this.state.countdownInterval);
+        }
+        
+        this.state.currentCountdown = seconds;
+        this.updateCountdownDisplay();
+        
+        this.state.countdownInterval = setInterval(() => {
+            this.state.currentCountdown--;
+            if (this.state.currentCountdown < 0) {
+                this.state.currentCountdown = 0;
+                clearInterval(this.state.countdownInterval);
+            }
+            this.updateCountdownDisplay();
+        }, 1000);
+    }
+
+    updateCountdownDisplay() {
+        if (this.countdownElement) {
+            this.countdownElement.textContent = this.state.currentCountdown;
+        }
     }
 
     parseTimestamp(data) {
@@ -134,7 +199,10 @@ class MatSimulation {
         this.debugElement.textContent = `Target: ${data.word}`;
 
         // Logic: Determine correct cell and colors
-        this.state.correctCellIndex = Math.floor(Math.random() * 9);
+        // Exclude center cell (index 4)
+        do {
+            this.state.correctCellIndex = Math.floor(Math.random() * 9);
+        } while (this.state.correctCellIndex === 4);
         
         // Prepare colors
         let availableColors = COLOR_POOL.filter(c => c.hex !== data.correctColor);
@@ -148,6 +216,9 @@ class MatSimulation {
                 cell.style.backgroundColor = ''; // Clear inline styles if any
                 cell.style.borderColor = '';
 
+                // Skip center cell (index 4)
+                if (index === 4) return;
+
                 if (index === this.state.correctCellIndex) {
                     // Find the class for the correct color
                     const correctColorObj = COLOR_POOL.find(c => c.hex === data.correctColor);
@@ -155,7 +226,7 @@ class MatSimulation {
                         cell.classList.add(correctColorObj.className);
                     } else {
                         // Fallback if exact hex match fails (shouldn't happen if data is consistent)
-                        cell.style.borderColor = data.correctColor;
+                        cell.style.backgroundColor = data.correctColor;
                     }
                     cell.classList.add('highlight-correct');
                 } else {
@@ -195,6 +266,8 @@ class MatSimulation {
         this.sendScoreUpdate(scoreChange);
 
         // Visual Feedback
+        this.showFeedback(isCorrect);
+
         requestAnimationFrame(() => {
             // Ensure the pressed cell looks processed
             if (this.cells[pressedIndex]) {
@@ -208,6 +281,17 @@ class MatSimulation {
                 this.state.resetTimeoutId = null;
             }, 200); // Reduced from 300ms for snappier feel
         });
+    }
+
+    showFeedback(isCorrect) {
+        if (!this.feedbackOverlay) return;
+
+        const feedbackClass = isCorrect ? 'feedback-success' : 'feedback-failure';
+        this.feedbackOverlay.classList.add(feedbackClass);
+        
+        setTimeout(() => {
+            this.feedbackOverlay.classList.remove(feedbackClass);
+        }, 300);
     }
 
     clearBoardExcept(keepIndex) {

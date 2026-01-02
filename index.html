@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Color Pancake - Mat Simulation</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
     
     <!-- Firebase SDK -->
@@ -15,12 +18,17 @@
     <script src="firebase-config.js"></script>
 </head>
 <body>
+    <div id="feedback-overlay"></div>
     <div class="container">
         <div class="header">
             <h1>Color Pancake - Mat Simulation</h1>
             <div class="status-bar">
                 <div id="status" class="status">Waiting for connection...</div>
-                <div id="game-info" class="game-info">Question: <span id="question-count">0</span></div>
+                <div class="game-stats">
+                    <div id="player-display" class="info-item">Player: <span id="player-name">-</span></div>
+                    <div id="game-info" class="game-info info-item">Question: <span id="question-count">0</span></div>
+                    <div id="timer-display" class="info-item">Time: <span id="countdown">--</span></div>
+                </div>
             </div>
         </div>
         
